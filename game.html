@@ -341,6 +341,136 @@
                 opacity: 0;
             }
         }
+
+        /* 暴击震屏 */
+        @keyframes crit-shake {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            10% {
+                transform: translate(-8px, -4px);
+            }
+
+            20% {
+                transform: translate(8px, 4px);
+            }
+
+            30% {
+                transform: translate(-6px, 6px);
+            }
+
+            40% {
+                transform: translate(6px, -6px);
+            }
+
+            50% {
+                transform: translate(-4px, 4px);
+            }
+        }
+
+        .crit-shake {
+            animation: crit-shake 0.4s ease-out;
+        }
+
+        /* 暴击金色伤害 */
+        .pop-crit {
+            color: #ffd700 !important;
+            font-size: 70px !important;
+            text-shadow: 0 0 20px #ffd700, 4px 4px 0 #000 !important;
+        }
+
+        /* 连击计数器 */
+        .combo-display {
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            font-family: 'Oswald', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #ff8a22;
+            text-shadow: 2px 2px 0 #000;
+            z-index: 80;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .combo-display.show {
+            opacity: 1;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* 灼烧效果 */
+        @keyframes burn-pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 10px #ff4d4d;
+            }
+
+            50% {
+                box-shadow: 0 0 25px #ff4d4d, 0 0 40px #ff8800;
+            }
+        }
+
+        .is-burning {
+            animation: burn-pulse 0.8s ease-in-out infinite;
+        }
+
+        /* 麻痹效果 */
+        @keyframes paralyze-flash {
+
+            0%,
+            100% {
+                filter: brightness(1);
+            }
+
+            50% {
+                filter: brightness(2) saturate(2);
+            }
+        }
+
+        .is-paralyzed {
+            animation: paralyze-flash 0.3s ease-in-out infinite;
+        }
+
+        /* 冷却数字 */
+        .cd-num {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: white;
+            z-index: 15;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        /* 属性克制提示 */
+        .type-hint {
+            position: absolute;
+            font-size: 0.7rem;
+            font-weight: 900;
+            padding: 4px 10px;
+            border-radius: 8px;
+            z-index: 90;
+            animation: pop-dmg 1s ease-out forwards;
+        }
+
+        .type-effective {
+            background: #22c55e;
+            color: white;
+        }
+
+        .type-weak {
+            background: #ef4444;
+            color: white;
+        }
     </style>
 </head>
 
@@ -420,19 +550,19 @@
         </div>
 
         <!-- 场景 3：战斗对决 -->
-        <div id="view-battle" class="hidden absolute inset-0 z-10 flex flex-col bg-slate-950/20">
+        <div id="view-battle" class="hidden absolute inset-0 z-10 flex flex-col bg-slate-950/20 overflow-hidden">
             <!-- 敌方顶部 -->
-            <div id="enemy-ui-root" class="p-6 flex flex-col gap-4 pt-14 min-h-[180px]"></div>
+            <div id="enemy-ui-root" class="p-4 flex flex-col gap-2 pt-10 shrink-0"></div>
 
             <!-- 对战场舞台 -->
-            <div id="battle-stage" class="flex-grow flex items-center justify-around px-4 min-h-[300px] relative">
+            <div id="battle-stage" class="flex-1 flex items-center justify-around px-4 relative min-h-0">
                 <!-- 菱形结界 -->
                 <div id="ice-stage-vfx" class="ice-diamond left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></div>
             </div>
 
             <!-- 控制面板 -->
             <div
-                class="bg-slate-950/98 border-t-4 border-white/10 rounded-t-[4rem] p-8 shadow-[0_-35px_80px_rgba(0,0,0,1)]">
+                class="bg-slate-950/98 border-t-4 border-white/10 rounded-t-[2rem] p-4 pb-6 shadow-[0_-35px_80px_rgba(0,0,0,1)] shrink-0">
                 <div class="flex justify-between items-center mb-6">
                     <div class="bg-black/50 px-6 py-4 rounded-2xl border-l-[15px] border-orange-500 shadow-xl">
                         <div id="p-team-label"
@@ -447,23 +577,23 @@
                     </div>
                 </div>
                 <div id="bt-log"
-                    class="text-[0.8rem] text-slate-300 italic mb-8 min-h-[1.5rem] font-bold border-b border-white/10 pb-2 text-center uppercase tracking-widest">
+                    class="text-[0.7rem] text-slate-300 italic mb-4 min-h-[1.2rem] font-bold border-b border-white/10 pb-2 text-center uppercase tracking-widest">
                     Ready!</div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-2 gap-3">
                     <button onclick="useAction('m1')" id="btn-m1"
-                        class="relative py-6 glass bg-white text-slate-950 font-black rounded-full text-xs uppercase overflow-hidden shadow-xl">
+                        class="relative py-4 glass bg-white text-slate-950 font-black rounded-full text-xs uppercase overflow-hidden shadow-xl">
                         <div class="cd-mask"></div><span class="relative z-20" id="m1-btn-name">常规</span>
                     </button>
                     <button onclick="useAction('m2')" id="btn-m2"
-                        class="relative py-6 bg-orange-500 text-white font-black rounded-full text-xs uppercase overflow-hidden shadow-xl">
+                        class="relative py-4 bg-orange-500 text-white font-black rounded-full text-xs uppercase overflow-hidden shadow-xl">
                         <div class="cd-mask"></div><span class="relative z-20" id="m2-btn-name">大招</span>
                     </button>
                     <button onclick="useAction('s3')" id="btn-s3"
-                        class="relative py-6 bg-cyan-600/20 text-cyan-400 border border-cyan-500/30 font-black rounded-full text-xs overflow-hidden shadow-xl">
+                        class="relative py-4 bg-cyan-600/20 text-cyan-400 border border-cyan-500/30 font-black rounded-full text-xs overflow-hidden shadow-xl">
                         <div class="cd-mask"></div><span class="relative z-20" id="s3-btn-name">神技</span>
                     </button>
                     <button onclick="location.reload()"
-                        class="py-6 bg-slate-800 text-slate-400 font-black rounded-full text-xs uppercase shadow-inner">返回</button>
+                        class="py-4 bg-slate-800 text-slate-400 font-black rounded-full text-xs uppercase shadow-inner">返回</button>
                 </div>
             </div>
         </div>
@@ -479,27 +609,216 @@
     </div>
 
     <script>
-        // --- 全员 28 位 精修数据库 ---
-        const T_COLS = { 'ICE': '#7dd3fc', 'FIRE': '#ff4d4d', 'WATER': '#3399ff', 'GRASS': '#4ade80', 'ELECTRIC': '#facc15', 'DRAGON': '#6366f1', 'PSYCHIC': '#a855f7', 'NORMAL': '#94a3b8' };
-        const POKEDEX = {
-            'glaceon': { name: '冰伊布', hp: 180, types: ['ICE'], m1: '冰冻干燥', m2: '冰雪舞台', s3: '闪耀水晶', svg: `<svg viewBox="0 0 100 100"><path d="M30 45 L50 35 L70 45 L70 75 L30 75 Z" fill="#7dd3fc" stroke="#0369a1"/><path d="M25 40 L35 85 M75 40 L65 85" stroke="#0369a1" stroke-width="6"/><circle cx="42" cy="55" r="3.5" fill="#000"/><circle cx="58" cy="55" r="3.5" fill="#000"/><path d="M40 30 L50 15 L60 30" fill="#0ea5e9"/></svg>` },
-            'dragonair': { name: '哈克龙', hp: 450, types: ['DRAGON'], m1: '龙之波动', m2: '流星群', s3: '极效恢复', svg: `<svg viewBox="0 0 100 100" fill="none"><path d="M20 75 Q40 40 55 55 T90 40" stroke="#60a5fa" stroke-width="8"/><circle cx="20" cy="75" r="6" fill="#3b82f6" stroke="#fff"/><circle cx="50" cy="25" r="14" fill="#60a5fa" stroke="#3b82f6"/><circle cx="44" cy="22" r="3" fill="#000"/><circle cx="56" cy="22" r="3" fill="#000"/></svg>` },
-            'wobbuffet': { name: '果然翁', hp: 1200, types: ['PSYCHIC'], m1: '反击', m2: '反射', s3: '极效恢复', svg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="60" rx="30" ry="40" fill="#60a5fa"/><path d="M40 68 Q50 78 60 68" stroke="#000" stroke-width="3" fill="none"/><rect x="40" y="85" width="20" height="10" rx="5" fill="#000"/></svg>` },
-            'pikachu': { name: '皮卡丘', hp: 350, types: ['ELECTRIC'], m1: '电击', m2: '十万伏特', s3: '极效恢复', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#facc15"/><circle cx="30" cy="55" r="8" fill="red" opacity="0.8"/><circle cx="42" cy="45" r="3" fill="#000"/></svg>` },
-            'scorbunny': { name: '炎兔儿', hp: 320, types: ['FIRE'], m1: '火花', m2: '大火球', s3: '极效恢复', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="60" r="25" fill="#fff"/><path d="M40 30 L30 10 M60 30 L70 10" stroke="#f87171" stroke-width="8"/></svg>` },
-            'greninja': { name: '甲贺忍蛙', hp: 320, types: ['WATER'], m1: '手里剑', m2: '大手里剑', s3: '极效恢复', svg: `<svg viewBox="0 0 100 100"><rect x="30" y="30" width="40" height="40" fill="#1e3a8a"/><circle cx="50" cy="45" r="18" fill="#3399ff"/></svg>` },
-            'mewtwo': { name: '超梦', hp: 480, types: ['PSYCHIC'], m1: '强念', m2: '击破', s3: '极效恢复', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="40" r="25" fill="#e2e8f0"/></svg>` }
+        // === 音效系统 (Web Audio API) ===
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioCtx();
+        }
+
+        function playTone(freq, duration, type = 'square', volume = 0.3) {
+            if (!audioCtx) initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const SFX = {
+            click: () => playTone(800, 0.05, 'square', 0.2),
+            confirm: () => {
+                playTone(523, 0.1, 'square', 0.25);
+                setTimeout(() => playTone(659, 0.1, 'square', 0.25), 100);
+                setTimeout(() => playTone(784, 0.15, 'square', 0.3), 200);
+            },
+            attack: () => {
+                playTone(200, 0.1, 'sawtooth', 0.4);
+                setTimeout(() => playTone(150, 0.15, 'sawtooth', 0.3), 50);
+            },
+            crit: () => {
+                playTone(880, 0.08, 'square', 0.4);
+                setTimeout(() => playTone(1100, 0.08, 'square', 0.4), 80);
+                setTimeout(() => playTone(1320, 0.15, 'square', 0.5), 160);
+            },
+            hit: () => {
+                playTone(100, 0.1, 'sawtooth', 0.5);
+                playTone(80, 0.15, 'square', 0.3);
+            },
+            heal: () => {
+                playTone(440, 0.1, 'sine', 0.3);
+                setTimeout(() => playTone(554, 0.1, 'sine', 0.3), 100);
+                setTimeout(() => playTone(659, 0.15, 'sine', 0.35), 200);
+            },
+            freeze: () => {
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => playTone(1200 + Math.random() * 400, 0.05, 'sine', 0.2), i * 40);
+                }
+            },
+            burn: () => {
+                for (let i = 0; i < 4; i++) {
+                    setTimeout(() => playTone(200 + i * 50, 0.1, 'sawtooth', 0.25), i * 60);
+                }
+            },
+            paralyze: () => {
+                for (let i = 0; i < 6; i++) {
+                    setTimeout(() => playTone(800 + (i % 2) * 200, 0.03, 'square', 0.3), i * 30);
+                }
+            },
+            combo: () => {
+                playTone(660, 0.08, 'square', 0.25);
+                setTimeout(() => playTone(880, 0.1, 'square', 0.3), 80);
+            },
+            superEffective: () => {
+                playTone(600, 0.1, 'square', 0.3);
+                setTimeout(() => playTone(900, 0.15, 'square', 0.35), 100);
+            },
+            notEffective: () => {
+                playTone(300, 0.15, 'sawtooth', 0.2);
+                setTimeout(() => playTone(200, 0.2, 'sawtooth', 0.15), 100);
+            },
+            victory: () => {
+                const notes = [523, 659, 784, 1047];
+                notes.forEach((n, i) => setTimeout(() => playTone(n, 0.2, 'square', 0.35), i * 150));
+            },
+            defeat: () => {
+                const notes = [392, 349, 330, 262];
+                notes.forEach((n, i) => setTimeout(() => playTone(n, 0.25, 'sawtooth', 0.3), i * 200));
+            },
+            select: () => playTone(440, 0.08, 'sine', 0.2),
+            rps: () => {
+                playTone(523, 0.1, 'square', 0.25);
+                setTimeout(() => playTone(659, 0.1, 'square', 0.25), 150);
+            }
         };
 
-        // 补全所有 28 位集结角色 (100% 汉化)
-        ['bulbasaur', 'charmander', 'squirtle', 'eevee', 'absol', 'tentacool', 'raichu', 'umbreon', 'espeon', 'magikarp', 'feebas', 'meowth', 'grapploct', 'charizard_x', 'garchomp', 'lucario', 'cinderace', 'piplup', 'mew', 'sobble', 'gardevoir'].forEach(id => {
-            if (!POKEDEX[id]) POKEDEX[id] = { name: id.toUpperCase(), hp: 350, types: ['NORMAL'], m1: '攻击', m2: '必杀', s3: '极效恢复', svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="25" fill="#94a3b8"/></svg>` };
+        // === 属性克制表 ===
+        const TYPE_CHART = {
+            'FIRE': { strong: ['GRASS', 'ICE'], weak: ['WATER'] },
+            'WATER': { strong: ['FIRE'], weak: ['GRASS', 'ELECTRIC'] },
+            'GRASS': { strong: ['WATER'], weak: ['FIRE', 'ICE'] },
+            'ELECTRIC': { strong: ['WATER'], weak: [] },
+            'ICE': { strong: ['GRASS', 'DRAGON'], weak: ['FIRE'] },
+            'DRAGON': { strong: ['DRAGON'], weak: ['ICE'] },
+            'PSYCHIC': { strong: [], weak: [] },
+            'NORMAL': { strong: [], weak: [] }
+        };
+        const T_COLS = { 'ICE': '#7dd3fc', 'FIRE': '#ff4d4d', 'WATER': '#3399ff', 'GRASS': '#4ade80', 'ELECTRIC': '#facc15', 'DRAGON': '#6366f1', 'PSYCHIC': '#a855f7', 'NORMAL': '#94a3b8' };
+
+        // === 精修角色数据库 (含独特技能) ===
+        const POKEDEX = {
+            'glaceon': {
+                name: '冰伊布', hp: 280, atk: 85, types: ['ICE'],
+                m1: '冰冻干燥', m1Effect: 'freeze',
+                m2: '冰雪舞台', m2Effect: 'aoe90',
+                s3: '闪耀水晶', s3Effect: 'pierce45',
+                svg: `<svg viewBox="0 0 100 100"><path d="M30 45 L50 35 L70 45 L70 75 L30 75 Z" fill="#7dd3fc" stroke="#0369a1"/><path d="M25 40 L35 85 M75 40 L65 85" stroke="#0369a1" stroke-width="6"/><circle cx="42" cy="55" r="3.5" fill="#000"/><circle cx="58" cy="55" r="3.5" fill="#000"/><path d="M40 30 L50 15 L60 30" fill="#0ea5e9"/></svg>`
+            },
+            'pikachu': {
+                name: '皮卡丘', hp: 320, atk: 95, types: ['ELECTRIC'],
+                m1: '电击', m1Effect: 'paralyze',
+                m2: '十万伏特', m2Effect: 'chain',
+                s3: '电场', s3Effect: 'dot3',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#facc15"/><circle cx="30" cy="55" r="8" fill="red" opacity="0.8"/><circle cx="70" cy="55" r="8" fill="red" opacity="0.8"/><circle cx="42" cy="45" r="4" fill="#000"/><circle cx="58" cy="45" r="4" fill="#000"/><path d="M25 25 L35 45 L45 25" fill="#facc15" stroke="#000"/><path d="M55 25 L65 45 L75 25" fill="#facc15" stroke="#000"/></svg>`
+            },
+            'charizard': {
+                name: '喷火龙', hp: 400, atk: 110, types: ['FIRE'],
+                m1: '火焰拳', m1Effect: 'burn',
+                m2: '爆炎', m2Effect: 'burnAoe',
+                s3: '飞翔', s3Effect: 'dodge',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="28" fill="#f97316"/><path d="M35 25 L50 10 L65 25" fill="#ef4444"/><circle cx="42" cy="48" r="4" fill="#fff"/><circle cx="58" cy="48" r="4" fill="#fff"/><path d="M30 70 L50 85 L70 70" fill="#fbbf24"/></svg>`
+            },
+            'greninja': {
+                name: '甲贺忍蛙', hp: 300, atk: 100, types: ['WATER'],
+                m1: '手里剑', m1Effect: 'multi',
+                m2: '水手里剑', m2Effect: 'execute',
+                s3: '影分身', s3Effect: 'evasion',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="45" r="25" fill="#3b82f6"/><path d="M25 60 L50 80 L75 60" fill="#1e3a8a"/><circle cx="42" cy="42" r="5" fill="#ef4444"/><circle cx="58" cy="42" r="5" fill="#ef4444"/></svg>`
+            },
+            'mewtwo': {
+                name: '超梦', hp: 450, atk: 120, types: ['PSYCHIC'],
+                m1: '强念', m1Effect: 'psychic',
+                m2: '精神击破', m2Effect: 'trueDmg',
+                s3: '自我再生', s3Effect: 'heal50',
+                svg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="40" rx="20" ry="25" fill="#e2e8f0"/><path d="M50 65 L50 90" stroke="#c4b5fd" stroke-width="8"/><circle cx="42" cy="35" r="4" fill="#a855f7"/><circle cx="58" cy="35" r="4" fill="#a855f7"/></svg>`
+            },
+            'dragonair': {
+                name: '哈克龙', hp: 420, atk: 90, types: ['DRAGON'],
+                m1: '龙之波动', m1Effect: 'normal',
+                m2: '流星群', m2Effect: 'meteor',
+                s3: '神秘守护', s3Effect: 'shield',
+                svg: `<svg viewBox="0 0 100 100" fill="none"><path d="M20 75 Q40 40 55 55 T90 40" stroke="#60a5fa" stroke-width="8"/><circle cx="20" cy="75" r="6" fill="#3b82f6" stroke="#fff"/><circle cx="50" cy="25" r="14" fill="#60a5fa" stroke="#3b82f6"/><circle cx="44" cy="22" r="3" fill="#000"/><circle cx="56" cy="22" r="3" fill="#000"/></svg>`
+            },
+            'venusaur': {
+                name: '妙蛙花', hp: 480, atk: 75, types: ['GRASS'],
+                m1: '藤鞭', m1Effect: 'normal',
+                m2: '日光束', m2Effect: 'charge',
+                s3: '光合作用', s3Effect: 'regen',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="60" r="28" fill="#4ade80"/><ellipse cx="50" cy="30" rx="20" ry="15" fill="#f472b6"/><circle cx="42" cy="58" r="4" fill="#000"/><circle cx="58" cy="58" r="4" fill="#000"/></svg>`
+            },
+            'wobbuffet': {
+                name: '果然翁', hp: 800, atk: 40, types: ['PSYCHIC'],
+                m1: '反击', m1Effect: 'counter',
+                m2: '镜面反射', m2Effect: 'mirror',
+                s3: '忍耐', s3Effect: 'endure',
+                svg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="55" rx="25" ry="35" fill="#60a5fa"/><path d="M40 65 Q50 75 60 65" stroke="#000" stroke-width="3" fill="none"/><line x1="35" y1="50" x2="45" y2="50" stroke="#000" stroke-width="2"/><line x1="55" y1="50" x2="65" y2="50" stroke="#000" stroke-width="2"/></svg>`
+            }
+        };
+
+        // 补全通用角色
+        ['bulbasaur', 'charmander', 'squirtle', 'eevee', 'absol', 'tentacool', 'raichu', 'umbreon', 'espeon', 'magikarp', 'lucario', 'cinderace', 'mew', 'gardevoir'].forEach(id => {
+            if (!POKEDEX[id]) POKEDEX[id] = {
+                name: id.charAt(0).toUpperCase() + id.slice(1),
+                hp: 350, atk: 80, types: ['NORMAL'],
+                m1: '撞击', m1Effect: 'normal',
+                m2: '破坏光线', m2Effect: 'power',
+                s3: '自我恢复', s3Effect: 'heal30',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="25" fill="#94a3b8"/><circle cx="42" cy="45" r="3" fill="#000"/><circle cx="58" cy="45" r="3" fill="#000"/></svg>`
+            };
         });
 
-        // --- 逻辑系统 ---
-        let currentMode = '1v1', step = 1, isBusy = false, isFrozen = false;
+        // === 游戏状态 ===
+        let currentMode = '1v1', step = 1, isBusy = false;
         let myTeam = [], enemyTeam = [];
-        let HPMap = { pCur: 0, pTotal: 0, e1Cur: 0, e1Max: 0, e2Cur: 0, e2Max: 0 };
+        let HPMap = { pCur: 0, pMax: 0, e1Cur: 0, e1Max: 0, e2Cur: 0, e2Max: 0 };
+
+        // 新增状态
+        let combo = 0;
+        let cooldowns = { m2: 0, s3: 0 };
+        let enemyCooldowns = { m2: 0, s3: 0 };
+        let statusEffects = {
+            player: { burn: 0, paralyzed: false, shield: 0, evasion: 0, regen: 0 },
+            enemy: { burn: 0, paralyzed: false, shield: 0, evasion: 0, freeze: 0 }
+        };
+
+        // === 辅助函数 ===
+        function getTypeMultiplier(attackerTypes, defenderTypes) {
+            let multiplier = 1;
+            for (const aType of attackerTypes) {
+                const chart = TYPE_CHART[aType];
+                if (!chart) continue;
+                for (const dType of defenderTypes) {
+                    if (chart.strong.includes(dType)) multiplier *= 1.5;
+                    if (chart.weak.includes(dType)) multiplier *= 0.67;
+                }
+            }
+            return multiplier;
+        }
+
+        function isCritical() { return Math.random() < 0.15; }
+
+        function getComboBonus() {
+            if (combo >= 9) return 0.6;
+            if (combo >= 6) return 0.4;
+            if (combo >= 3) return 0.2;
+            return 0;
+        }
 
         function init() {
             const grid = document.getElementById('grid-pokes');
@@ -526,6 +845,7 @@
         }
 
         function selectPokemon(id) {
+            SFX.select();
             const pLimit = currentMode === '1v1' ? 1 : 2;
             if (step <= pLimit) { if (myTeam.length >= pLimit) myTeam.shift(); myTeam.push(id); }
             else { if (enemyTeam.length >= pLimit) enemyTeam.shift(); enemyTeam.push(id); }
@@ -543,7 +863,7 @@
             const p = POKEDEX[id] || { name: '数据同步中', hp: 0, types: [], s3: '闪耀水晶' };
             document.getElementById('pv-name').innerText = p.name;
             document.getElementById('pv-hp').innerText = p.hp;
-            document.getElementById('pv-s3').innerText = p.s3 || "极效恢复";
+            document.getElementById('pv-s3-label').innerText = p.s3 || "极效恢复";
             document.getElementById('pv-badges').innerHTML = (p.types || []).map(t => `<span class="type-tag" style="background:${T_COLS[t] || '#666'}">${t}</span>`).join('');
             document.getElementById('pv-img').innerHTML = p.svg;
         }
@@ -557,6 +877,7 @@
         }
 
         function handleStepConfirm() {
+            SFX.confirm();
             const max = currentMode === '1v1' ? 2 : 4;
             if (step < max) { step++; updateStepLabel(); document.getElementById('btn-confirm').classList.add('hidden'); }
             else {
@@ -566,6 +887,7 @@
         }
 
         async function playRPS(pHand) {
+            SFX.rps();
             const hands = ['rock', 'paper', 'scissors'];
             const eHand = hands[Math.floor(Math.random() * 3)];
             const icons = { rock: '✊', paper: '✋', scissors: '✌️' };
@@ -582,87 +904,374 @@
             document.getElementById('view-rps').classList.add('hidden');
             document.getElementById('view-battle').classList.remove('hidden');
 
+            // 重置状态
+            combo = 0;
+            cooldowns = { m2: 0, s3: 0 };
+            enemyCooldowns = { m2: 0, s3: 0 };
+            statusEffects = {
+                player: { burn: 0, paralyzed: false, shield: 0, evasion: 0, regen: 0 },
+                enemy: { burn: 0, paralyzed: false, shield: 0, evasion: 0, freeze: 0 }
+            };
+
             const p1 = POKEDEX[myTeam[0]], p2 = myTeam[1] ? POKEDEX[myTeam[1]] : null;
             const e1 = POKEDEX[enemyTeam[0]], e2 = enemyTeam[1] ? POKEDEX[enemyTeam[1]] : null;
 
-            // 原子硬注入：核心修复
-            document.getElementById('battle-stage').innerHTML = `<div id="mod-p1" class="w-44 h-44 anim-float relative z-10">${p1.svg}</div>` + (p2 ? `<div id="mod-p2" class="w-44 h-44 anim-float relative z-10" style="animation-delay:-1s">${p2.svg}</div>` : '');
+            // 战斗舞台 + 连击显示
+            document.getElementById('battle-stage').innerHTML = `
+                <div id="ice-stage-vfx" class="ice-diamond left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+                <div id="combo-counter" class="combo-display"></div>
+                <div id="mod-p1" class="w-36 h-36 anim-float relative z-10">${p1.svg}</div>
+            ` + (p2 ? `<div id="mod-p2" class="w-36 h-36 anim-float relative z-10" style="animation-delay:-1s">${p2.svg}</div>` : '');
 
-            let eUI = `<div class="flex justify-between items-center px-4"><div class="glass p-3 border-l-4 border-blue-500 w-52 shadow-lg"><div class="flex justify-between text-[0.65rem] font-black mb-1 uppercase"><span>${e1.name}</span><span class="text-blue-400">E1</span></div><div class="hp-bg mb-1 shadow-inner"><div id="e1-bar" class="hp-bar w-full"></div><div id="e1-ghost" class="hp-ghost w-full"></div></div><div id="e1-val" class="text-[0.6rem] text-right font-bold text-slate-400">0/0</div></div><div id="mod-e1" class="w-20 h-20 anim-float">${e1.svg}</div></div>`;
-            if (e2) eUI += `<div class="flex justify-between items-center px-4 -mt-6"><div id="mod-e2" class="w-20 h-20 anim-float" style="animation-delay:-0.5s">${e2.svg}</div><div class="glass p-3 border-r-4 border-blue-400 w-52 text-right shadow-2xl"><div class="flex justify-between text-[0.65rem] font-black mb-1 uppercase"><span class="text-blue-400">E2</span><span>${e2.name}</span></div><div class="hp-bg mb-1 shadow-inner"><div id="e2-bar" class="hp-bar w-full"></div><div id="e2-ghost" class="hp-ghost w-full"></div></div><div id="e2-val" class="text-[0.6rem] text-left font-bold text-slate-400">0/0</div></div></div>`;
+            let eUI = `<div class="flex justify-between items-center px-4"><div class="glass p-2 border-l-4 border-blue-500 w-48 shadow-lg"><div class="flex justify-between text-[0.6rem] font-black mb-1 uppercase"><span>${e1.name}</span><span class="text-blue-400">E1</span></div><div class="hp-bg mb-1 shadow-inner" style="height:20px"><div id="e1-bar" class="hp-bar w-full"></div><div id="e1-ghost" class="hp-ghost w-full"></div></div><div id="e1-val" class="text-[0.55rem] text-right font-bold text-slate-400">0/0</div></div><div id="mod-e1" class="w-16 h-16 anim-float">${e1.svg}</div></div>`;
+            if (e2) eUI += `<div class="flex justify-between items-center px-4 -mt-4"><div id="mod-e2" class="w-16 h-16 anim-float" style="animation-delay:-0.5s">${e2.svg}</div><div class="glass p-2 border-r-4 border-blue-400 w-48 text-right shadow-2xl"><div class="flex justify-between text-[0.6rem] font-black mb-1 uppercase"><span class="text-blue-400">E2</span><span>${e2.name}</span></div><div class="hp-bg mb-1 shadow-inner" style="height:20px"><div id="e2-bar" class="hp-bar w-full"></div><div id="e2-ghost" class="hp-ghost w-full"></div></div><div id="e2-val" class="text-[0.55rem] text-left font-bold text-slate-400">0/0</div></div></div>`;
             document.getElementById('enemy-ui-root').innerHTML = eUI;
 
             document.getElementById('m1-btn-name').innerText = p1.m1;
             document.getElementById('m2-btn-name').innerText = p1.m2;
-            document.getElementById('s3-btn-name').innerText = p1.s3 || '闪耀水晶';
+            document.getElementById('s3-btn-name').innerText = p1.s3;
 
             HPMap = { pCur: p1.hp + (p2 ? p2.hp : 0), pMax: p1.hp + (p2 ? p2.hp : 0), e1Cur: e1.hp, e1Max: e1.hp, e2Cur: e2 ? e2.hp : 0, e2Max: e2 ? e2.hp : 0 };
             refreshStats();
+            updateCooldownUI();
 
-            if (!pStarts) { log("战斗爆发！对手发动突袭！"); setTimeout(enemyTurnAction, 1200); }
-            else log("开战！抢占先机发动进攻！");
+            if (!pStarts) { log("⚔️ 对手发动突袭！"); setTimeout(enemyTurnAction, 1200); }
+            else log("🎯 开战！抢占先机！");
         }
 
         async function useAction(type) {
-            if (isBusy) return; isBusy = true;
-            document.querySelectorAll('.cd-mask').forEach(m => m.parentElement.classList.add('is-cd'));
-            setTimeout(() => document.querySelectorAll('.is-cd').forEach(b => b.classList.remove('is-cd')), 1200);
+            if (isBusy) return;
 
-            const p1 = POKEDEX[myTeam[0]]; let dmg = 0;
+            // 检查冷却
+            if (type === 'm2' && cooldowns.m2 > 0) { log(`❌ 大招冷却中 (${cooldowns.m2}回合)`); return; }
+            if (type === 's3' && cooldowns.s3 > 0) { log(`❌ 神技冷却中 (${cooldowns.s3}回合)`); return; }
 
-            // --- 技能 2: 冰雪舞台 (90% 斩杀) ---
-            if (type === 'm2' && p1.name === '冰伊布') {
-                log("冰伊布：冰雪舞台！");
-                document.getElementById('ice-stage-vfx').classList.add('diamond-active');
-                await sleep(500);
-                dmg = (HPMap.e1Cur > 0 ? HPMap.e1Max : HPMap.e2Max) * 0.9;
-                applyDamageLogic(dmg);
-                await sleep(800);
-                document.getElementById('ice-stage-vfx').classList.remove('diamond-active');
+            isBusy = true;
+            const p1 = POKEDEX[myTeam[0]];
+            const e1 = POKEDEX[enemyTeam[0]];
+
+            // 处理状态效果
+            if (statusEffects.player.burn > 0) {
+                const burnDmg = Math.ceil(HPMap.pMax * 0.05);
+                HPMap.pCur = Math.max(0, HPMap.pCur - burnDmg);
+                showPop('mod-p1', `-${burnDmg} 🔥`, '#ff4d4d');
+                statusEffects.player.burn--;
+                if (statusEffects.player.burn === 0) document.getElementById('mod-p1')?.classList.remove('is-burning');
+                refreshStats();
+                await sleep(400);
             }
-            // --- 技能 3: 闪耀水晶 (45% 地刺) ---
-            else if (type === 's3' && p1.name === '冰伊布') {
-                log("冰伊布：闪耀水晶！");
-                document.getElementById('mod-p1').classList.add('anim-p'); await sleep(200);
-                const target = document.getElementById('mod-e1') || document.getElementById('mod-e2');
-                const rect = target.getBoundingClientRect(); const s = document.getElementById('game-app').getBoundingClientRect();
-                for (let i = 0; i < 3; i++) { const p = document.createElement('div'); p.className = 'ice-pillar'; p.style.left = (rect.left - s.left + (Math.random() - 0.5) * 50) + 'px'; p.style.top = (rect.top - s.top - 20) + 'px'; document.getElementById('fx-layer').appendChild(p); setTimeout(() => p.remove(), 1000); }
-                dmg = (HPMap.e1Cur > 0 ? HPMap.e1Max : HPMap.e2Max) * 0.45;
-                applyDamageLogic(dmg); await sleep(600); document.getElementById('mod-p1').classList.remove('anim-p');
+            if (statusEffects.player.regen > 0) {
+                const regenAmt = Math.ceil(HPMap.pMax * 0.08);
+                HPMap.pCur = Math.min(HPMap.pMax, HPMap.pCur + regenAmt);
+                showPop('mod-p1', `+${regenAmt} 🌿`, '#4ade80');
+                statusEffects.player.regen--;
+                refreshStats();
+                await sleep(400);
             }
-            else if (type === 'heal') {
-                HPMap.pCur = Math.min(HPMap.pMax, HPMap.pCur + 500); showPop('battle-stage', '+500', '#4ade80'); refreshStats(); log("恢复成功！"); await sleep(1000);
-            } else {
-                const move = type === 'm2' ? p1.m2 : p1.m1;
-                dmg = type === 'm2' ? 240 + Math.random() * 150 : 120 + Math.random() * 50;
-                if (p1.name === '冰伊布' && type === 'm1') { dmg = 120; shootShard(); isFrozen = true; }
-                log(`我方发动 ${move}！`); document.getElementById('mod-p1').classList.add('anim-p'); await sleep(250); applyDamageLogic(dmg); await sleep(400); document.getElementById('mod-p1').classList.remove('anim-p');
+
+            let dmg = 0;
+            let isCrit = false;
+            const effect = type === 'm1' ? p1.m1Effect : (type === 'm2' ? p1.m2Effect : p1.s3Effect);
+
+            // 计算基础伤害
+            const baseAtk = p1.atk || 80;
+            const typeMulti = getTypeMultiplier(p1.types, e1.types);
+
+            // 设置冷却
+            if (type === 'm2') cooldowns.m2 = 3;
+            if (type === 's3') cooldowns.s3 = 5;
+
+            log(`🔥 ${p1.name} 发动 ${type === 'm1' ? p1.m1 : (type === 'm2' ? p1.m2 : p1.s3)}！`);
+            document.getElementById('mod-p1').classList.add('anim-p');
+            await sleep(200);
+
+            // === 技能效果处理 ===
+            switch (effect) {
+                case 'freeze':
+                    dmg = baseAtk * 1.2;
+                    statusEffects.enemy.freeze = 1;
+                    shootShard();
+                    SFX.freeze();
+                    break;
+                case 'paralyze':
+                    dmg = baseAtk * 1.0;
+                    if (Math.random() < 0.4) {
+                        statusEffects.enemy.paralyzed = true;
+                        showPop('mod-e1', '⚡麻痹!', '#facc15');
+                        SFX.paralyze();
+                    }
+                    break;
+                case 'burn':
+                    dmg = baseAtk * 1.1;
+                    statusEffects.enemy.burn = 3;
+                    document.getElementById('mod-e1')?.classList.add('is-burning');
+                    showPop('mod-e1', '🔥灼烧!', '#ff4d4d');
+                    SFX.burn();
+                    break;
+                case 'aoe90':
+                    document.getElementById('ice-stage-vfx').classList.add('diamond-active');
+                    await sleep(500);
+                    dmg = (HPMap.e1Cur > 0 ? HPMap.e1Max : HPMap.e2Max) * 0.9;
+                    await sleep(300);
+                    document.getElementById('ice-stage-vfx').classList.remove('diamond-active');
+                    break;
+                case 'pierce45':
+                    const target = document.getElementById('mod-e1') || document.getElementById('mod-e2');
+                    const rect = target.getBoundingClientRect();
+                    const s = document.getElementById('game-app').getBoundingClientRect();
+                    for (let i = 0; i < 3; i++) {
+                        const p = document.createElement('div');
+                        p.className = 'ice-pillar';
+                        p.style.left = (rect.left - s.left + (Math.random() - 0.5) * 50) + 'px';
+                        p.style.top = (rect.top - s.top - 20) + 'px';
+                        document.getElementById('fx-layer').appendChild(p);
+                        setTimeout(() => p.remove(), 1000);
+                    }
+                    dmg = (HPMap.e1Cur > 0 ? HPMap.e1Max : HPMap.e2Max) * 0.45;
+                    break;
+                case 'heal30':
+                case 'heal50':
+                    const healPct = effect === 'heal50' ? 0.5 : 0.3;
+                    const healAmt = Math.ceil(HPMap.pMax * healPct);
+                    HPMap.pCur = Math.min(HPMap.pMax, HPMap.pCur + healAmt);
+                    showPop('battle-stage', `+${healAmt} ❤️`, '#4ade80');
+                    SFX.heal();
+                    refreshStats();
+                    break;
+                case 'regen':
+                    statusEffects.player.regen = 3;
+                    showPop('mod-p1', '🌿再生!', '#4ade80');
+                    break;
+                case 'shield':
+                    statusEffects.player.shield = Math.ceil(HPMap.pMax * 0.3);
+                    showPop('mod-p1', '🛡️护盾!', '#60a5fa');
+                    break;
+                case 'evasion':
+                case 'dodge':
+                    statusEffects.player.evasion = 2;
+                    showPop('mod-p1', '💨闪避!', '#a855f7');
+                    break;
+                case 'trueDmg':
+                    dmg = baseAtk * 2.5; // 无视属性
+                    break;
+                case 'meteor':
+                    dmg = baseAtk * 2.2;
+                    break;
+                case 'execute':
+                    const missingHpPct = 1 - (HPMap.e1Cur / HPMap.e1Max);
+                    dmg = baseAtk * (1.5 + missingHpPct);
+                    break;
+                case 'chain':
+                    dmg = baseAtk * 1.8;
+                    break;
+                case 'burnAoe':
+                    dmg = baseAtk * 2.0;
+                    statusEffects.enemy.burn = 2;
+                    document.getElementById('mod-e1')?.classList.add('is-burning');
+                    break;
+                case 'power':
+                    dmg = baseAtk * 2.0;
+                    break;
+                case 'multi':
+                    dmg = baseAtk * 0.4 * 3; // 3连击
+                    break;
+                case 'counter':
+                case 'mirror':
+                    dmg = baseAtk * 0.5;
+                    statusEffects.player.shield = Math.ceil(HPMap.pMax * 0.2);
+                    break;
+                case 'endure':
+                    statusEffects.player.shield = Math.ceil(HPMap.pMax * 0.5);
+                    showPop('mod-p1', '💪忍耐!', '#ef4444');
+                    break;
+                default:
+                    dmg = baseAtk * (type === 'm2' ? 1.8 : 1.0);
             }
+
+            // 应用属性克制和暴击（非治疗技能）
+            if (dmg > 0) {
+                if (effect !== 'trueDmg') dmg *= typeMulti;
+
+                // 暴击判定
+                isCrit = isCritical();
+                if (isCrit) dmg *= 2.0;
+
+                // 连击加成
+                combo++;
+                dmg *= (1 + getComboBonus());
+
+                // 更新连击显示
+                const comboEl = document.getElementById('combo-counter');
+                if (combo >= 2) {
+                    comboEl.innerText = `${combo} COMBO`;
+                    comboEl.classList.add('show');
+                    SFX.combo();
+                }
+
+                applyDamageLogic(dmg, isCrit, typeMulti);
+
+                // 属性提示
+                if (typeMulti > 1) { showTypeHint('效果拔群!', true); SFX.superEffective(); }
+                else if (typeMulti < 1) { showTypeHint('效果不佳...', false); SFX.notEffective(); }
+            }
+
+            await sleep(400);
+            document.getElementById('mod-p1').classList.remove('anim-p');
+            updateCooldownUI();
 
             if (HPMap.e1Cur <= 0 && HPMap.e2Cur <= 0) { finish(true); return; }
-            await sleep(1000); enemyTurnAction();
+            await sleep(800);
+            enemyTurnAction();
         }
 
-        function applyDamageLogic(dmg) {
+        function applyDamageLogic(dmg, isCrit = false, typeMulti = 1) {
             const val = Math.ceil(dmg);
+            const targetId = HPMap.e1Cur > 0 ? 'mod-e1' : 'mod-e2';
+            const targetEl = document.getElementById(targetId);
+
             if (HPMap.e1Cur > 0) {
-                HPMap.e1Cur = Math.max(0, HPMap.e1Cur - val); showPop('mod-e1', '-' + val, '#ff0000');
-                document.getElementById('mod-e1').classList.add('hit-fx'); setTimeout(() => document.getElementById('mod-e1').classList.remove('hit-fx'), 400);
+                HPMap.e1Cur = Math.max(0, HPMap.e1Cur - val);
             } else if (HPMap.e2Cur > 0) {
-                HPMap.e2Cur = Math.max(0, HPMap.e2Cur - val); showPop('mod-e2', '-' + val, '#ff0000');
-                document.getElementById('mod-e2').classList.add('hit-fx'); setTimeout(() => document.getElementById('mod-e2').classList.remove('hit-fx'), 400);
+                HPMap.e2Cur = Math.max(0, HPMap.e2Cur - val);
             }
+
+            // 显示伤害
+            const popEl = showPop(targetId, '-' + val, isCrit ? '#ffd700' : '#ff0000');
+            if (isCrit) {
+                SFX.crit();
+                document.getElementById('game-app').classList.add('crit-shake');
+                setTimeout(() => document.getElementById('game-app').classList.remove('crit-shake'), 400);
+                showPop(targetId, '💥暴击!', '#ffd700');
+            } else {
+                SFX.attack();
+            }
+
+            targetEl?.classList.add('hit-fx');
+            setTimeout(() => targetEl?.classList.remove('hit-fx'), 400);
             refreshStats();
         }
 
         async function enemyTurnAction() {
-            if (isFrozen) { log("对方由于极寒无法动弹！"); showPop('enemy-ui-root', 'FROZEN ❄️', '#7dd3fc'); isFrozen = false; await sleep(1200); isBusy = false; return; }
-            log("对手猛烈反击！");
+            // 冻结检查
+            if (statusEffects.enemy.freeze > 0) {
+                log("❄️ 对方被冻结无法行动！");
+                showPop('enemy-ui-root', 'FROZEN ❄️', '#7dd3fc');
+                statusEffects.enemy.freeze--;
+                await sleep(1200);
+                // 减少玩家冷却
+                if (cooldowns.m2 > 0) cooldowns.m2--;
+                if (cooldowns.s3 > 0) cooldowns.s3--;
+                updateCooldownUI();
+                isBusy = false;
+                return;
+            }
+
+            // 麻痹检查
+            if (statusEffects.enemy.paralyzed) {
+                if (Math.random() < 0.5) {
+                    log("⚡ 对方麻痹无法动弹！");
+                    showPop('enemy-ui-root', '⚡麻痹!', '#facc15');
+                    statusEffects.enemy.paralyzed = false;
+                    await sleep(1200);
+                    if (cooldowns.m2 > 0) cooldowns.m2--;
+                    if (cooldowns.s3 > 0) cooldowns.s3--;
+                    updateCooldownUI();
+                    isBusy = false;
+                    return;
+                }
+                statusEffects.enemy.paralyzed = false;
+            }
+
+            // 灼烧伤害
+            if (statusEffects.enemy.burn > 0) {
+                const burnDmg = Math.ceil(HPMap.e1Max * 0.05);
+                if (HPMap.e1Cur > 0) HPMap.e1Cur = Math.max(0, HPMap.e1Cur - burnDmg);
+                else if (HPMap.e2Cur > 0) HPMap.e2Cur = Math.max(0, HPMap.e2Cur - burnDmg);
+                showPop('mod-e1', `-${burnDmg} 🔥`, '#ff4d4d');
+                statusEffects.enemy.burn--;
+                if (statusEffects.enemy.burn === 0) {
+                    document.getElementById('mod-e1')?.classList.remove('is-burning');
+                }
+                refreshStats();
+                await sleep(400);
+                if (HPMap.e1Cur <= 0 && HPMap.e2Cur <= 0) { finish(true); return; }
+            }
+
+            const e1 = POKEDEX[enemyTeam[0]];
+            const p1 = POKEDEX[myTeam[0]];
+
+            // 敌人AI选择技能
+            let enemyAction = 'm1';
+            let skillName = e1.m1;
+
+            // 低血量时使用恢复技能
+            const eHpPct = HPMap.e1Cur / HPMap.e1Max;
+            if (eHpPct < 0.3 && enemyCooldowns.s3 <= 0 && (e1.s3Effect?.includes('heal') || e1.s3Effect === 'regen')) {
+                enemyAction = 's3';
+                skillName = e1.s3;
+                enemyCooldowns.s3 = 5;
+            } else if (Math.random() < 0.35 && enemyCooldowns.m2 <= 0) {
+                enemyAction = 'm2';
+                skillName = e1.m2;
+                enemyCooldowns.m2 = 3;
+            }
+
+            log(`⚔️ ${e1.name} 使用 ${skillName}！`);
+
             const em = document.getElementById('mod-e1') || document.getElementById('mod-e2');
-            if (em) em.classList.add('anim-e'); await sleep(250); document.getElementById('mod-p1').classList.add('hit-fx');
-            let eDmg = 85 + Math.random() * 70; HPMap.pCur = Math.max(0, HPMap.pCur - eDmg);
-            showPop('mod-p1', '-' + Math.ceil(eDmg), '#ff4d4d'); refreshStats();
-            await sleep(400); if (em) em.classList.remove('anim-e'); document.getElementById('mod-p1').classList.remove('hit-fx');
+            if (em) em.classList.add('anim-e');
+            await sleep(250);
+
+            // 计算敌人伤害
+            let eDmg = (e1.atk || 80) * (enemyAction === 'm2' ? 1.8 : 1.0);
+            const eTypeMulti = getTypeMultiplier(e1.types, p1.types);
+            eDmg *= eTypeMulti;
+
+            // 敌人暴击
+            const eCrit = isCritical();
+            if (eCrit) eDmg *= 2.0;
+
+            // 闪避检查
+            if (statusEffects.player.evasion > 0) {
+                log("💨 闪避成功！");
+                showPop('mod-p1', 'MISS!', '#a855f7');
+                statusEffects.player.evasion--;
+            } else {
+                // 护盾吸收
+                if (statusEffects.player.shield > 0) {
+                    const absorbed = Math.min(statusEffects.player.shield, eDmg);
+                    statusEffects.player.shield -= absorbed;
+                    eDmg -= absorbed;
+                    if (absorbed > 0) showPop('mod-p1', `🛡️-${Math.ceil(absorbed)}`, '#60a5fa');
+                }
+
+                if (eDmg > 0) {
+                    HPMap.pCur = Math.max(0, HPMap.pCur - eDmg);
+                    showPop('mod-p1', '-' + Math.ceil(eDmg), eCrit ? '#ffd700' : '#ff4d4d');
+                    document.getElementById('mod-p1').classList.add('hit-fx');
+                    if (eCrit) {
+                        document.getElementById('game-app').classList.add('crit-shake');
+                        setTimeout(() => document.getElementById('game-app').classList.remove('crit-shake'), 400);
+                    }
+
+                    // 连击中断
+                    combo = 0;
+                    document.getElementById('combo-counter')?.classList.remove('show');
+                }
+            }
+
+            refreshStats();
+            await sleep(400);
+            if (em) em.classList.remove('anim-e');
+            document.getElementById('mod-p1').classList.remove('hit-fx');
+
+            // 减少冷却
+            if (cooldowns.m2 > 0) cooldowns.m2--;
+            if (cooldowns.s3 > 0) cooldowns.s3--;
+            if (enemyCooldowns.m2 > 0) enemyCooldowns.m2--;
+            if (enemyCooldowns.s3 > 0) enemyCooldowns.s3--;
+            updateCooldownUI();
+
             if (HPMap.pCur <= 0) { finish(false); return; }
             isBusy = false;
         }
@@ -698,11 +1307,59 @@
 
         function log(m) { document.getElementById('bt-log').innerText = m; }
         function finish(win) {
+            if (win) SFX.victory(); else SFX.defeat();
             document.getElementById('view-result').classList.remove('hidden');
             document.getElementById('res-title').innerText = win ? 'VICTORY' : 'DEFEAT';
             document.getElementById('res-icon').innerHTML = POKEDEX[myTeam[0]].svg;
         }
         function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        function updateCooldownUI() {
+            const m2Btn = document.getElementById('btn-m2');
+            const s3Btn = document.getElementById('btn-s3');
+
+            // 更新M2按钮
+            let m2Num = m2Btn.querySelector('.cd-num');
+            if (cooldowns.m2 > 0) {
+                m2Btn.classList.add('is-cd');
+                if (!m2Num) {
+                    m2Num = document.createElement('div');
+                    m2Num.className = 'cd-num';
+                    m2Btn.appendChild(m2Num);
+                }
+                m2Num.innerText = cooldowns.m2;
+            } else {
+                m2Btn.classList.remove('is-cd');
+                if (m2Num) m2Num.remove();
+            }
+
+            // 更新S3按钮
+            let s3Num = s3Btn.querySelector('.cd-num');
+            if (cooldowns.s3 > 0) {
+                s3Btn.classList.add('is-cd');
+                if (!s3Num) {
+                    s3Num = document.createElement('div');
+                    s3Num.className = 'cd-num';
+                    s3Btn.appendChild(s3Num);
+                }
+                s3Num.innerText = cooldowns.s3;
+            } else {
+                s3Btn.classList.remove('is-cd');
+                if (s3Num) s3Num.remove();
+            }
+        }
+
+        function showTypeHint(text, isEffective) {
+            const hint = document.createElement('div');
+            hint.className = 'type-hint ' + (isEffective ? 'type-effective' : 'type-weak');
+            hint.innerText = text;
+            hint.style.left = '50%';
+            hint.style.top = '40%';
+            hint.style.transform = 'translateX(-50%)';
+            document.getElementById('fx-layer').appendChild(hint);
+            setTimeout(() => hint.remove(), 1000);
+        }
+
         window.onload = init;
     </script>
 </body>
