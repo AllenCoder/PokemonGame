@@ -5,7 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>宝可梦大集结：终极粒子引擎 V25</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.png" type="image/png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('SW registered!', reg))
+                    .catch(err => console.log('SW failed!', err));
+            });
+        }
+    </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Noto+Sans+SC:wght@900&display=swap');
 
@@ -768,20 +779,128 @@
                 m2: '镜面反射', m2Effect: 'mirror',
                 s3: '忍耐', s3Effect: 'endure',
                 svg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="55" rx="25" ry="35" fill="#60a5fa"/><path d="M40 65 Q50 75 60 65" stroke="#000" stroke-width="3" fill="none"/><line x1="35" y1="50" x2="45" y2="50" stroke="#000" stroke-width="2"/><line x1="55" y1="50" x2="65" y2="50" stroke="#000" stroke-width="2"/></svg>`
+            },
+            'blastoise': {
+                name: '水箭龟', hp: 850, atk: 65, types: ['WATER'],
+                m1: '水枪', m1Effect: 'normal',
+                m2: '水炮', m2Effect: 'power',
+                s3: '高速旋转', s3Effect: 'aoe90',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#3b82f6"/><rect x="15" y="20" width="15" height="40" rx="5" fill="#9ca3af"/><rect x="70" y="20" width="15" height="40" rx="5" fill="#9ca3af"/><path d="M30,50 Q50,70 70,50" fill="none" stroke="#fcd34d" stroke-width="5"/><circle cx="40" cy="40" r="4" fill="black"/><circle cx="60" cy="40" r="4" fill="black"/></svg>`
+            },
+            'raboot': {
+                name: '腾蹴小将', hp: 550, atk: 95, types: ['FIRE'],
+                m1: '火花', m1Effect: 'normal',
+                m2: '蓄能焰袭', m2Effect: 'evasion',
+                s3: '喷射火焰', s3Effect: 'burn',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="40" r="25" fill="#ef4444"/><rect x="35" y="65" width="30" height="25" fill="#374151"/><path d="M40,25 Q50,10 60,25" fill="#fcd34d"/><circle cx="45" cy="40" r="3" fill="black"/><circle cx="55" cy="40" r="3" fill="black"/><rect x="40" y="55" width="20" height="10" fill="#fca5a5"/></svg>`
+            },
+            'ninetales_alola': {
+                name: '阿罗拉九尾', hp: 600, atk: 80, types: ['ICE', 'PSYCHIC'],
+                m1: '细雪', m1Effect: 'normal',
+                m2: '暴风雪', m2Effect: 'freeze',
+                s3: '极光幕', s3Effect: 'shield',
+                svg: `<svg viewBox="0 0 100 100"><path d="M30,80 Q50,20 70,80" fill="#e0f2fe"/><path d="M20,80 Q10,50 30,60" fill="#bae6fd"/><path d="M80,80 Q90,50 70,60" fill="#bae6fd"/><circle cx="45" cy="50" r="3" fill="#3b82f6"/><circle cx="55" cy="50" r="3" fill="#3b82f6"/><path d="M50,20 L40,30 M50,20 L60,30" stroke="#bae6fd" stroke-width="2"/></svg>`
+            },
+
+            'bulbasaur': {
+                name: '妙蛙种子', hp: 380, atk: 70, types: ['GRASS'],
+                m1: '藤鞭', m1Effect: 'normal',
+                m2: '种子炸弹', m2Effect: 'power',
+                s3: '光合作用', s3Effect: 'regen',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="65" r="25" fill="#4ade80"/><path d="M40 45 Q50 20 60 45" fill="#166534"/><circle cx="43" cy="60" r="3" fill="#000"/><circle cx="57" cy="60" r="3" fill="#000"/></svg>`
+            },
+            'charmander': {
+                name: '小火龙', hp: 350, atk: 85, types: ['FIRE'],
+                m1: '火花', m1Effect: 'burn',
+                m2: '喷射火焰', m2Effect: 'burnAoe',
+                s3: '龙之舞', s3Effect: 'speedUp',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="25" fill="#f97316"/><path d="M45 80 L50 95 L55 80" fill="#facc15"/><circle cx="43" cy="50" r="3" fill="#000"/><circle cx="57" cy="50" r="3" fill="#000"/></svg>`
+            },
+            'squirtle': {
+                name: '杰尼龟', hp: 420, atk: 75, types: ['WATER'],
+                m1: '水枪', m1Effect: 'normal',
+                m2: '缩入壳中', m2Effect: 'shield',
+                s3: '水炮', s3Effect: 'power',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="25" fill="#60a5fa"/><path d="M30 40 Q50 30 70 40 L75 70 Q50 85 25 70 Z" fill="#92400e" opacity="0.6"/><circle cx="43" cy="50" r="3" fill="#000"/><circle cx="57" cy="50" r="3" fill="#000"/></svg>`
+            },
+            'eevee': {
+                name: '伊布', hp: 360, atk: 80, types: ['NORMAL'],
+                m1: '撞击', m1Effect: 'normal',
+                m2: '效仿', m2Effect: 'counter',
+                s3: '祈愿', s3Effect: 'heal30',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="25" fill="#a855f7" opacity="0.3"/><path d="M30 35 L45 50 M70 35 L55 50" stroke="#92400e" stroke-width="8"/><circle cx="50" cy="55" r="20" fill="#92400e"/><circle cx="43" cy="50" r="3" fill="#fff" opacity="0.8"/><circle cx="57" cy="50" r="3" fill="#fff" opacity="0.8"/></svg>`
+            },
+            'absol': {
+                name: '阿勃梭鲁', hp: 400, atk: 110, types: ['NORMAL'],
+                m1: '暗袭要害', m1Effect: 'critUp',
+                m2: '地狱翻滚', m2Effect: 'power',
+                s3: '灭亡之歌', s3Effect: 'trueDmg',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="25" fill="#f8fafc"/><path d="M65 30 Q85 30 75 55" fill="#1e293b" stroke="#000"/><circle cx="43" cy="50" r="3" fill="#ef4444"/><circle cx="57" cy="50" r="3" fill="#ef4444"/></svg>`
+            },
+            'tentacool': {
+                name: '玛瑙水母', hp: 380, atk: 75, types: ['WATER'],
+                m1: '毒针', m1Effect: 'poison',
+                m2: '溶解液', m2Effect: 'dot3',
+                s3: '屏障', s3Effect: 'shield',
+                svg: `<svg viewBox="0 0 100 100"><path d="M30 50 Q50 10 70 50 Z" fill="#3b82f6"/><circle cx="40" cy="40" r="6" fill="#ef4444"/><circle cx="60" cy="40" r="6" fill="#ef4444"/><path d="M45 50 L40 85 M55 50 L60 85" stroke="#3b82f6" stroke-width="4"/></svg>`
+            },
+            'raichu': {
+                name: '雷丘', hp: 450, atk: 100, types: ['ELECTRIC'],
+                m1: '电磁波', m1Effect: 'paralyze',
+                m2: '打雷', m2Effect: 'chain',
+                s3: '电气场地', s3Effect: 'dot3',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="28" fill="#f59e0b"/><circle cx="30" cy="60" r="10" fill="#f97316"/><circle cx="70" cy="60" r="10" fill="#f97316"/><path d="M25 25 Q30 10 45 30" fill="#1e293b"/><path d="M75 25 Q70 10 55 30" fill="#1e293b"/><circle cx="43" cy="50" r="3" fill="#000"/><circle cx="57" cy="50" r="3" fill="#000"/></svg>`
+            },
+            'umbreon': {
+                name: '月亮伊布', hp: 550, atk: 75, types: ['NORMAL'],
+                m1: '大声咆哮', m1Effect: 'atkDown',
+                m2: '恶意追击', m2Effect: 'execute',
+                s3: '月光', s3Effect: 'heal30',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="25" fill="#1e293b"/><circle cx="50" cy="40" r="8" stroke="#facc15" stroke-width="2" fill="none"/><circle cx="43" cy="50" r="3" fill="#ef4444"/><circle cx="57" cy="50" r="3" fill="#ef4444"/></svg>`
+            },
+            'espeon': {
+                name: '太阳伊布', hp: 420, atk: 115, types: ['PSYCHIC'],
+                m1: '念力', m1Effect: 'psychic',
+                m2: '精神强念', m2Effect: 'trueDmg',
+                s3: '朝阳', s3Effect: 'heal50',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="25" fill="#d8b4fe"/><circle cx="50" cy="42" r="4" fill="#ef4444"/><circle cx="43" cy="50" r="3" fill="#a855f7"/><circle cx="57" cy="50" r="3" fill="#a855f7"/></svg>`
+            },
+            'magikarp': {
+                name: '鲤鱼王', hp: 300, atk: 20, types: ['WATER'],
+                m1: '跃起', m1Effect: 'normal',
+                m2: '挣扎', m2Effect: 'execute',
+                s3: '进化之光', s3Effect: 'heal50',
+                svg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="55" rx="30" ry="20" fill="#ef4444"/><path d="M70 45 L85 35 L85 75 L70 65" fill="#facc15"/><circle cx="40" cy="50" r="5" fill="#fff" stroke="#000"/><circle cx="42" cy="50" r="2" fill="#000"/></svg>`
+            },
+            'lucario': {
+                name: '路卡利欧', hp: 480, atk: 105, types: ['NORMAL'],
+                m1: '发劲', m1Effect: 'paralyze',
+                m2: '增强拳', m2Effect: 'atkUp',
+                s3: '神速', s3Effect: 'dodge',
+                svg: `<svg viewBox="0 0 100 100"><path d="M40 30 L60 30 L65 70 L35 70 Z" fill="#60a5fa"/><path d="M30 40 L40 40 M60 40 L70 40" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/><circle cx="43" cy="45" r="3" fill="#ef4444"/><circle cx="57" cy="45" r="3" fill="#ef4444"/></svg>`
+            },
+            'cinderace': {
+                name: '闪焰王牌', hp: 440, atk: 110, types: ['FIRE'],
+                m1: '火球', m1Effect: 'burn',
+                m2: '火焰球', m2Effect: 'burnAoe',
+                s3: '佯攻', s3Effect: 'evasion',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="25" fill="#f8fafc"/><path d="M40 20 L45 40 M60 20 L55 40" stroke="#ef4444" stroke-width="6"/><circle cx="43" cy="45" r="3" fill="#f59e0b"/><circle cx="57" cy="45" r="3" fill="#f59e0b"/></svg>`
+            },
+            'mew': {
+                name: '梦幻', hp: 500, atk: 100, types: ['PSYCHIC'],
+                m1: '拍落', m1Effect: 'normal',
+                m2: '幻象光波', m2Effect: 'chain',
+                s3: '变身', s3Effect: 'shield',
+                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="25" fill="#fbcfe8"/><path d="M70 65 Q90 85 80 50" stroke="#fbcfe8" stroke-width="6" fill="none"/><circle cx="43" cy="45" r="4" fill="#60a5fa"/><circle cx="57" cy="45" r="4" fill="#60a5fa"/></svg>`
+            },
+            'gardevoir': {
+                name: '沙奈朵', hp: 430, atk: 120, types: ['PSYCHIC'],
+                m1: '魔法叶', m1Effect: 'normal',
+                m2: '月亮之力', m2Effect: 'trueDmg',
+                s3: '瞬间移动', s3Effect: 'evasion',
+                svg: `<svg viewBox="0 0 100 100"><path d="M30 80 Q50 30 70 80" fill="#fff"/><path d="M30 50 Q50 40 70 50" fill="#4ade80"/><circle cx="45" cy="45" r="3" fill="#ef4444"/><circle cx="55" cy="45" r="3" fill="#ef4444"/></svg>`
             }
         };
-
-        // 补全通用角色
-        ['bulbasaur', 'charmander', 'squirtle', 'eevee', 'absol', 'tentacool', 'raichu', 'umbreon', 'espeon', 'magikarp', 'lucario', 'cinderace', 'mew', 'gardevoir'].forEach(id => {
-            if (!POKEDEX[id]) POKEDEX[id] = {
-                name: id.charAt(0).toUpperCase() + id.slice(1),
-                hp: 350, atk: 80, types: ['NORMAL'],
-                m1: '撞击', m1Effect: 'normal',
-                m2: '破坏光线', m2Effect: 'power',
-                s3: '自我恢复', s3Effect: 'heal30',
-                svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="25" fill="#94a3b8"/><circle cx="42" cy="45" r="3" fill="#000"/><circle cx="58" cy="45" r="3" fill="#000"/></svg>`
-            };
-        });
 
         // === 游戏状态 ===
         let currentMode = '1v1', step = 1, isBusy = false;
@@ -793,8 +912,8 @@
         let cooldowns = { m2: 0, s3: 0 };
         let enemyCooldowns = { m2: 0, s3: 0 };
         let statusEffects = {
-            player: { burn: 0, paralyzed: false, shield: 0, evasion: 0, regen: 0 },
-            enemy: { burn: 0, paralyzed: false, shield: 0, evasion: 0, freeze: 0 }
+            player: { burn: 0, paralyzed: false, shield: 0, evasion: 0, regen: 0, dot: 0, atkBuff: 1, atkBuffTurns: 0, critBuff: 0, critBuffTurns: 0 },
+            enemy: { burn: 0, paralyzed: false, shield: 0, evasion: 0, freeze: 0, dot: 0, atkDebuff: 1, atkDebuffTurns: 0 }
         };
 
         // === 辅助函数 ===
@@ -909,8 +1028,8 @@
             cooldowns = { m2: 0, s3: 0 };
             enemyCooldowns = { m2: 0, s3: 0 };
             statusEffects = {
-                player: { burn: 0, paralyzed: false, shield: 0, evasion: 0, regen: 0 },
-                enemy: { burn: 0, paralyzed: false, shield: 0, evasion: 0, freeze: 0 }
+                player: { burn: 0, paralyzed: false, shield: 0, evasion: 0, regen: 0, dot: 0, atkBuff: 1, atkBuffTurns: 0, critBuff: 0, critBuffTurns: 0 },
+                enemy: { burn: 0, paralyzed: false, shield: 0, evasion: 0, freeze: 0, dot: 0, atkDebuff: 1, atkDebuffTurns: 0 }
             };
 
             const p1 = POKEDEX[myTeam[0]], p2 = myTeam[1] ? POKEDEX[myTeam[1]] : null;
@@ -968,13 +1087,25 @@
                 refreshStats();
                 await sleep(400);
             }
+            if (statusEffects.player.dot > 0) {
+                const dotDmg = Math.ceil(HPMap.pMax * 0.05);
+                HPMap.pCur = Math.max(0, HPMap.pCur - dotDmg);
+                showPop('mod-p1', `-${dotDmg} 💢`, '#ef4444');
+                statusEffects.player.dot--;
+                refreshStats();
+                await sleep(400);
+            }
 
             let dmg = 0;
             let isCrit = false;
             const effect = type === 'm1' ? p1.m1Effect : (type === 'm2' ? p1.m2Effect : p1.s3Effect);
 
             // 计算基础伤害
-            const baseAtk = p1.atk || 80;
+            let baseAtk = p1.atk || 80;
+            if (statusEffects.player.atkBuffTurns > 0) {
+                baseAtk *= statusEffects.player.atkBuff;
+                statusEffects.player.atkBuffTurns--;
+            }
             const typeMulti = getTypeMultiplier(p1.types, e1.types);
 
             // 设置冷却
@@ -1029,6 +1160,32 @@
                     }
                     dmg = (HPMap.e1Cur > 0 ? HPMap.e1Max : HPMap.e2Max) * 0.45;
                     break;
+                case 'poison':
+                    dmg = baseAtk * 0.8;
+                    statusEffects.enemy.dot = 3;
+                    showPop('mod-e1', '☠️中毒!', '#a855f7');
+                    break;
+                case 'dot3':
+                    dmg = baseAtk * 0.5;
+                    statusEffects.enemy.dot = 3;
+                    showPop('mod-e1', '💢持续伤害!', '#ef4444');
+                    break;
+                case 'atkUp':
+                    statusEffects.player.atkBuff = 1.5;
+                    statusEffects.player.atkBuffTurns = 3;
+                    showPop('mod-p1', '⚔️攻击提升!', '#facc15');
+                    break;
+                case 'speedUp':
+                case 'critUp':
+                    statusEffects.player.critBuff = 0.3;
+                    statusEffects.player.critBuffTurns = 3;
+                    showPop('mod-p1', '🎯暴击提升!', '#f97316');
+                    break;
+                case 'atkDown':
+                    statusEffects.enemy.atkDebuff = 0.5;
+                    statusEffects.enemy.atkDebuffTurns = 2;
+                    showPop('mod-e1', '📉攻击降低!', '#94a3b8');
+                    break;
                 case 'heal30':
                 case 'heal50':
                     const healPct = effect === 'heal50' ? 0.5 : 0.3;
@@ -1052,14 +1209,14 @@
                     showPop('mod-p1', '💨闪避!', '#a855f7');
                     break;
                 case 'trueDmg':
-                    dmg = baseAtk * 2.5; // 无视属性
+                    dmg = baseAtk * 2.5;
                     break;
                 case 'meteor':
                     dmg = baseAtk * 2.2;
                     break;
                 case 'execute':
                     const missingHpPct = 1 - (HPMap.e1Cur / HPMap.e1Max);
-                    dmg = baseAtk * (1.5 + missingHpPct);
+                    dmg = baseAtk * (1.5 + (missingHpPct * 2));
                     break;
                 case 'chain':
                     dmg = baseAtk * 1.8;
@@ -1073,7 +1230,7 @@
                     dmg = baseAtk * 2.0;
                     break;
                 case 'multi':
-                    dmg = baseAtk * 0.4 * 3; // 3连击
+                    dmg = baseAtk * 0.4 * 3;
                     break;
                 case 'counter':
                 case 'mirror':
@@ -1084,6 +1241,14 @@
                     statusEffects.player.shield = Math.ceil(HPMap.pMax * 0.5);
                     showPop('mod-p1', '💪忍耐!', '#ef4444');
                     break;
+                case 'psychic':
+                    dmg = baseAtk * 1.2;
+                    if (Math.random() < 0.3) statusEffects.enemy.paralyzed = true;
+                    break;
+                case 'charge':
+                    dmg = baseAtk * 3.0;
+                    cooldowns.m2 = 4;
+                    break;
                 default:
                     dmg = baseAtk * (type === 'm2' ? 1.8 : 1.0);
             }
@@ -1093,7 +1258,12 @@
                 if (effect !== 'trueDmg') dmg *= typeMulti;
 
                 // 暴击判定
-                isCrit = isCritical();
+                let critChance = 0.15;
+                if (statusEffects.player.critBuffTurns > 0) {
+                    critChance += statusEffects.player.critBuff;
+                    statusEffects.player.critBuffTurns--;
+                }
+                isCrit = Math.random() < critChance;
                 if (isCrit) dmg *= 2.0;
 
                 // 连击加成
@@ -1126,7 +1296,8 @@
 
         function applyDamageLogic(dmg, isCrit = false, typeMulti = 1) {
             const val = Math.ceil(dmg);
-            const targetId = HPMap.e1Cur > 0 ? 'mod-e1' : 'mod-e2';
+            const isE1Dead = HPMap.e1Cur <= 0 && document.getElementById('e1-bar');
+            const targetId = (HPMap.e1Cur > 0 || !document.getElementById('e2-bar')) ? 'mod-e1' : 'mod-e2';
             const targetEl = document.getElementById(targetId);
 
             if (HPMap.e1Cur > 0) {
@@ -1189,9 +1360,19 @@
                 else if (HPMap.e2Cur > 0) HPMap.e2Cur = Math.max(0, HPMap.e2Cur - burnDmg);
                 showPop('mod-e1', `-${burnDmg} 🔥`, '#ff4d4d');
                 statusEffects.enemy.burn--;
-                if (statusEffects.enemy.burn === 0) {
-                    document.getElementById('mod-e1')?.classList.remove('is-burning');
-                }
+                if (statusEffects.enemy.burn === 0) document.getElementById('mod-e1')?.classList.remove('is-burning');
+                refreshStats();
+                await sleep(400);
+                if (HPMap.e1Cur <= 0 && HPMap.e2Cur <= 0) { finish(true); return; }
+            }
+
+            // DOT 伤害 (中毒/持续伤害)
+            if (statusEffects.enemy.dot > 0) {
+                const dotDmg = Math.ceil(HPMap.e1Max * 0.05);
+                if (HPMap.e1Cur > 0) HPMap.e1Cur = Math.max(0, HPMap.e1Cur - dotDmg);
+                else if (HPMap.e2Cur > 0) HPMap.e2Cur = Math.max(0, HPMap.e2Cur - dotDmg);
+                showPop('mod-e1', `-${dotDmg} 💢`, '#ef4444');
+                statusEffects.enemy.dot--;
                 refreshStats();
                 await sleep(400);
                 if (HPMap.e1Cur <= 0 && HPMap.e2Cur <= 0) { finish(true); return; }
@@ -1200,20 +1381,36 @@
             const e1 = POKEDEX[enemyTeam[0]];
             const p1 = POKEDEX[myTeam[0]];
 
-            // 敌人AI选择技能
+            // 敌人AI选择技能 (更智能的决策)
             let enemyAction = 'm1';
             let skillName = e1.m1;
+            const eHpPct = HPMap.e1Cur / e1.hp;
+            const pHpPct = HPMap.pCur / HPMap.pMax;
 
-            // 低血量时使用恢复技能
-            const eHpPct = HPMap.e1Cur / HPMap.e1Max;
-            if (eHpPct < 0.3 && enemyCooldowns.s3 <= 0 && (e1.s3Effect?.includes('heal') || e1.s3Effect === 'regen')) {
+            // 优先考虑恢复和护盾
+            if (eHpPct < 0.4 && enemyCooldowns.s3 <= 0 && (e1.s3Effect?.includes('heal') || e1.s3Effect === 'regen' || e1.s3Effect === 'shield')) {
                 enemyAction = 's3';
                 skillName = e1.s3;
                 enemyCooldowns.s3 = 5;
-            } else if (Math.random() < 0.35 && enemyCooldowns.m2 <= 0) {
+            }
+            // 如果玩家血量低且有斩杀技能
+            else if (pHpPct < 0.3 && enemyCooldowns.m2 <= 0 && e1.m2Effect === 'execute') {
                 enemyAction = 'm2';
                 skillName = e1.m2;
                 enemyCooldowns.m2 = 3;
+            }
+            // 考虑属性克制
+            else if (enemyCooldowns.m2 <= 0) {
+                const multi = getTypeMultiplier(e1.types, p1.types);
+                if (multi > 1.2 || Math.random() < 0.4) {
+                    enemyAction = 'm2';
+                    skillName = e1.m2;
+                    enemyCooldowns.m2 = 3;
+                }
+            } else if (enemyCooldowns.s3 <= 0 && Math.random() < 0.3) {
+                enemyAction = 's3';
+                skillName = e1.s3;
+                enemyCooldowns.s3 = 5;
             }
 
             log(`⚔️ ${e1.name} 使用 ${skillName}！`);
@@ -1223,7 +1420,12 @@
             await sleep(250);
 
             // 计算敌人伤害
-            let eDmg = (e1.atk || 80) * (enemyAction === 'm2' ? 1.8 : 1.0);
+            let eBaseAtk = e1.atk || 80;
+            if (statusEffects.enemy.atkDebuffTurns > 0) {
+                eBaseAtk *= statusEffects.enemy.atkDebuff;
+                statusEffects.enemy.atkDebuffTurns--;
+            }
+            let eDmg = eBaseAtk * (enemyAction === 'm2' ? 1.8 : 1.0);
             const eTypeMulti = getTypeMultiplier(e1.types, p1.types);
             eDmg *= eTypeMulti;
 
