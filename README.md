@@ -1,9 +1,13 @@
 # 宝可梦大集结：终极粒子引擎 V25
 (Pokémon Unite: Ultimate Particle Engine)
 
-> **"这是一个由 9 岁开发者使用 Google Antigravity IDE 独立制作的 Web 宝可梦对战游戏。"**
-![Gameplay Screenshot](image.png)
-![Gameplay Screenshot](gameplay.png)
+> **"这是一个由 9 岁小开发者通过 Gemini App 对话生成雏形，并在父亲协助下使用 Google Antigravity IDE 微调完成的纯 PWA 游戏。"**
+>
+> **"A pure PWA game created by a 9-year-old developer. Originally generated via conversation with the Gemini App, it was fine-tuned using Google Antigravity IDE with his father's assistance."**
+<p align="center">
+  <img src="image.png" width="45%" />
+  <img src="gameplay.png" width="45%" />
+</p>
 
 ## 🎮 游戏简介
 欢迎来到**宝可梦大集结：终极粒子引擎**！这是一款专注于视觉特效与策略对战的 Web 游戏。开发者利用 Google Antigravity IDE 强大的辅助能力，构建了一个充满动感与细节的宝可梦对战世界。
