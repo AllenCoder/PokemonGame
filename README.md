@@ -2,7 +2,7 @@
 (Pokémon Unite: Ultimate Particle Engine)
 
 > **"这是一个由 9 岁开发者使用 Google Antigravity IDE 独立制作的 Web 宝可梦对战游戏。"**
-
+![Gameplay Screenshot](image.png)
 ![Gameplay Screenshot](gameplay.png)
 
 ## 🎮 游戏简介
